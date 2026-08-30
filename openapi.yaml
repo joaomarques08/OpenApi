@@ -1,0 +1,287 @@
+openapi: 3.0.3
+
+info:
+  title: API de Controle de Estoque
+  description: API para gerenciamento do estoque da DDA Metalúrgica
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+
+  /produtos:
+    get:
+      summary: Lista todos os produtos
+      responses:
+        '200':
+          description: Listagem de produtos com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Produto'
+
+    post:
+      summary: Cadastra um novo produto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProdutoCreate'
+      responses:
+        '201':
+          description: Produto criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+        '400':
+          description: Dados inválidos
+
+  /produtos/{id}:
+    get:
+      summary: Busca um produto pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador do produto
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Produto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+        '404':
+          description: Produto não encontrado
+
+    put:
+      summary: Atualiza um produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador do produto
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProdutoCreate'
+      responses:
+        '200':
+          description: Produto atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+        '400':
+          description: Dados inválidos
+        '404':
+          description: Produto não encontrado
+
+    delete:
+      summary: Exclui um produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador do produto
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '204':
+          description: Produto excluído com sucesso
+        '404':
+          description: Produto não encontrado
+
+  /movimentacoes:
+    get:
+      summary: Lista as movimentações de estoque
+      parameters:
+        - name: tipo
+          in: query
+          required: false
+          description: Filtra as movimentações por tipo
+          schema:
+            type: string
+            enum:
+              - ENTRADA
+              - SAIDA
+          example: ENTRADA
+      responses:
+        '200':
+          description: Lista de movimentações
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Movimentacao'
+
+    post:
+      summary: Registra uma movimentação de estoque
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimentacaoCreate'
+      responses:
+        '201':
+          description: Movimentação registrada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimentacao'
+        '400':
+          description: Dados inválidos
+        '404':
+          description: Produto não encontrado
+
+  /movimentacoes/{id}:
+    get:
+      summary: Busca uma movimentação pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador da movimentação
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Movimentação encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimentacao'
+        '404':
+          description: Movimentação não encontrada
+
+components:
+
+  schemas:
+
+    Produto:
+      type: object
+      required:
+        - codigo
+        - nome
+        - precoCusto
+        - quantidade
+      properties:
+        id:
+          type: integer
+          example: 1
+        codigo:
+          type: string
+          example: PC-001
+        nome:
+          type: string
+          example: Pastilha de corte
+        descricao:
+          type: string
+          example: Pastilha utilizada para corte de materiais
+        precoCusto:
+          type: number
+          format: double
+          minimum: 0
+          example: 25.50
+        quantidade:
+          type: integer
+          minimum: 0
+          example: 50
+        dataCadastro:
+          type: string
+          format: date-time
+          example: '2026-08-30T14:30:00Z'
+
+    ProdutoCreate:
+      type: object
+      required:
+        - codigo
+        - nome
+        - precoCusto
+        - quantidade
+      properties:
+        codigo:
+          type: string
+          example: PC-001
+        nome:
+          type: string
+          example: Pastilha de corte
+        descricao:
+          type: string
+          example: Pastilha utilizada para corte de materiais
+        precoCusto:
+          type: number
+          format: double
+          minimum: 0
+          example: 25.50
+        quantidade:
+          type: integer
+          minimum: 0
+          example: 50
+
+    Movimentacao:
+      type: object
+      required:
+        - produtoId
+        - tipo
+        - quantidade
+        - data
+      properties:
+        id:
+          type: integer
+          example: 1
+        produtoId:
+          type: integer
+          example: 1
+        tipo:
+          type: string
+          enum:
+            - ENTRADA
+            - SAIDA
+          example: ENTRADA
+        quantidade:
+          type: integer
+          minimum: 1
+          example: 20
+        data:
+          type: string
+          format: date-time
+          example: '2026-08-30T14:30:00Z'
+
+    MovimentacaoCreate:
+      type: object
+      required:
+        - produtoId
+        - tipo
+        - quantidade
+      properties:
+        produtoId:
+          type: integer
+          example: 1
+        tipo:
+          type: string
+          enum:
+            - ENTRADA
+            - SAIDA
+          example: ENTRADA
+        quantidade:
+          type: integer
+          minimum: 1
+          example: 20
